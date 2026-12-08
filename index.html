@@ -41,29 +41,12 @@ function closeFullscreen() {
 document.addEventListener("click", (e) => {
   openFullscreen()
 })
-const colors = [
-  "black", "white", "gray", "silver",
-  "red", "maroon", "pink",
-  "orange", "yellow", "olive",
-  "green", "lime", "teal",
-  "blue", "navy", "aqua",
-  "purple", "fuchsia", "brown"
-];
-
-function GetColor(value) {
-  if (!/^(?:[0-5]\d|60)$/.test(value)) {
-    throw new RangeError('Expected a two-digit string from "00" to "60".');
-  }
-
-  return colors[Number(value) * 18 / 60];
-}
 
   const t = document.getElementById("t");
   const tick = () => {
     const s = new Date().toLocaleTimeString([], {hour12:false}).replaceAll(":", ".");
     t.textContent = s;
     document.title = s;
-    t.style.color = GetColor(s.split(".")[2]);
   };
   tick();
   setInterval(tick, 1000);
