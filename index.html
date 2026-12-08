@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Time</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
   html,body{height:100%;margin:0}
   body{display:grid;place-items:center;background:#000;color:#fff;
-       font:700 clamp(3rem,18vw,10rem)/1 ui-monospace,monospace;
+       font:700 clamp(3rem,18vw,10rem)/1 "Fredoka",ui-monospace,monospace;
        font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<time id="t"></time>
+<strong><time id="t"></time></strong>
 <script>
 var elem = document.documentElement;
 
