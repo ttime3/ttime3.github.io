@@ -44,7 +44,7 @@ document.addEventListener("click", (e) => {
 
   const t = document.getElementById("t");
   const tick = () => {
-    const s = new Date().toLocaleTimeString([], {hour12:false});
+    const s = new Date().toLocaleTimeString([], {hour12:false}).replace(":", ".");
     t.textContent = s;
     document.title = s;
   };
