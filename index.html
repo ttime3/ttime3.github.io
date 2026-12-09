@@ -8,12 +8,38 @@
   @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
   html,body{height:100%;margin:0}
   body{display:grid;place-items:center;background:#000;color:#fff;
-       font:700 clamp(3rem,18vw,10rem)/1 "Fredoka",ui-monospace,monospace;
+       font:700 clamp(2rem,9vw,5rem)/1 "Fredoka",ui-monospace,monospace;
        font-variant-numeric:tabular-nums}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(1rem,4vmin,2.5rem)}
+  #clock{width:min(62vmin,460px);height:auto;overflow:visible}
+  .face{fill:#0b0b0d;stroke:#2a2a30;stroke-width:2}
+  .ring{fill:none;stroke:#ffffff10;stroke-width:1}
+  .tick{stroke:#ffffff66;stroke-width:1;stroke-linecap:round}
+  .tick.major{stroke:#fff;stroke-width:2.2}
+  .num{fill:#fff;font:600 13px "Fredoka",sans-serif;text-anchor:middle;dominant-baseline:central}
+  .hand{stroke-linecap:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+  #hh{stroke:#fff;stroke-width:5}
+  #mh{stroke:#e8e8ee;stroke-width:3.5}
+  #sh{stroke:#ff7a1a;stroke-width:1.8}
+  .cap{fill:#ff7a1a}
+  .cap-in{fill:#000}
 </style>
 </head>
 <body>
-<strong><time id="t"></time></strong>
+<div class="wrap">
+  <svg id="clock" viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle class="face" r="98"/>
+    <circle class="ring" r="78"/>
+    <g id="ticks"></g>
+    <g id="nums"></g>
+    <line id="hh" class="hand" x1="0" y1="8" x2="0" y2="-46"/>
+    <line id="mh" class="hand" x1="0" y1="10" x2="0" y2="-70"/>
+    <line id="sh" class="hand" x1="0" y1="18" x2="0" y2="-80"/>
+    <circle class="cap" r="4.5"/>
+    <circle class="cap-in" r="1.6"/>
+  </svg>
+  <strong><time id="t"></time></strong>
+</div>
 <script>
 var elem = document.documentElement;
 
@@ -32,7 +58,7 @@ function openFullscreen() {
 function closeFullscreen() {
   if (document.exitFullscreen) {
     document.exitFullscreen();
-  } else if (document.webkitExitFullscreen) { /* Safari */
+  } else if (document.webkitExitFullscreen) {
     document.webkitExitFullscreen();
   } else if (document.msExitFullscreen) { /* IE11 */
     document.msExitFullscreen();
@@ -50,6 +76,51 @@ document.addEventListener("click", (e) => {
   };
   tick();
   setInterval(tick, 1000);
+
+  /* ---- Analog clock ---- */
+  const NS = "http://www.w3.org/2000/svg";
+  const ticks = document.getElementById("ticks");
+  const nums = document.getElementById("nums");
+
+  for (let i = 0; i < 60; i++) {
+    const major = i % 5 === 0;
+    const a = i * 6 * Math.PI / 180;
+    const r1 = 92, r2 = major ? 84 : 88;
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("class", "tick" + (major ? " major" : ""));
+    l.setAttribute("x1", (Math.sin(a) * r1).toFixed(2));
+    l.setAttribute("y1", (-Math.cos(a) * r1).toFixed(2));
+    l.setAttribute("x2", (Math.sin(a) * r2).toFixed(2));
+    l.setAttribute("y2", (-Math.cos(a) * r2).toFixed(2));
+    ticks.appendChild(l);
+  }
+
+  for (let n = 1; n <= 12; n++) {
+    const a = n * 30 * Math.PI / 180;
+    const x = document.createElementNS(NS, "text");
+    x.setAttribute("class", "num");
+    x.setAttribute("x", (Math.sin(a) * 68).toFixed(2));
+    x.setAttribute("y", (-Math.cos(a) * 68).toFixed(2));
+    x.textContent = n;
+    nums.appendChild(x);
+  }
+
+  const hh = document.getElementById("hh");
+  const mh = document.getElementById("mh");
+  const sh = document.getElementById("sh");
+
+  const frame = () => {
+    const d = new Date();
+    const ms = d.getMilliseconds();
+    const s = d.getSeconds() + ms / 1000;
+    const m = d.getMinutes() + s / 60;
+    const h = (d.getHours() % 12) + m / 60;
+    hh.setAttribute("transform", `rotate(${h * 30})`);
+    mh.setAttribute("transform", `rotate(${m * 6})`);
+    sh.setAttribute("transform", `rotate(${s * 6})`);
+    requestAnimationFrame(frame);
+  };
+  frame();
 </script>
 </body>
 </html>
